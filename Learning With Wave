@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning with Wave</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f1f6ff;
+      color: #203047;
+      font: 16px Arial, sans-serif;
+    }
+
+    main { max-width: 760px; margin: auto; }
+
+    header, .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px #26385c12;
+    }
+
+    header { text-align: center; }
+    h1 { margin: 0 0 6px; color: #4268df; }
+    h2 { margin: 0 0 12px; }
+    .muted { color: #64748b; line-height: 1.5; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .stat {
+      padding: 10px 5px;
+      border-radius: 12px;
+      background: #eef2ff;
+      font-weight: bold;
+    }
+
+    .mascots {
+      display: flex;
+      justify-content: center;
+      align-items: end;
+      gap: 28px;
+      margin: 17px 0 6px;
+    }
+
+    .mascot-card {
+      width: 110px;
+      color: #526579;
+      font-size: .9rem;
+    }
+
+    .character {
+      position: relative;
+      width: 72px;
+      height: 94px;
+      margin: auto auto 7px;
+      animation: bob 1.8s ease-in-out infinite;
+    }
+
+    .character.nova { animation-delay: .35s; }
+
+    .head {
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      width: 52px;
+      height: 52px;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffe2bd, #f1a879);
+      box-shadow: 0 3px 8px #20304730;
+      z-index: 2;
+    }
+
+    .head::before {
+      content: "•  •";
+      position: absolute;
+      top: 12px;
+      left: 10px;
+      color: #27344a;
+      font-size: 19px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .head::after {
+      content: "⌣";
+      position: absolute;
+      top: 25px;
+      left: 17px;
+      color: #9c4c46;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .hair {
+      position: absolute;
+      top: 0;
+      left: 8px;
+      width: 56px;
+      height: 22px;
+      border-radius: 28px 28px 12px 12px;
+      background: #254f74;
+      z-index: 3;
+    }
+
+    .nova .hair { background: #7d4bac; }
+
+    .body-shape {
+      position: absolute;
+      top: 49px;
+      left: 13px;
+      width: 46px;
+      height: 39px;
+      border: 3px solid white;
+      border-radius: 15px 15px 10px 10px;
+      background: linear-gradient(160deg, #46bdb1, #3276d2);
+      box-shadow: 0 3px 8px #20304730;
+    }
+
+    .nova .body-shape {
+      background: linear-gradient(160deg, #ffca57, #f07d63);
+    }
+
+    .badge {
+      position: absolute;
+      z-index: 4;
+      right: 0;
+      bottom: 6px;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: white;
+      font-size: 16px;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.96); }
+      65% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    label { display: block; margin: 10px 0 5px; font-weight: bold; }
+
+    select, input, button {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    select, input {
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #203047;
+    }
+
+    button {
+      border: 0;
+      background: #4268df;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
+    }
+
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:disabled { opacity: .65; cursor: default; transform: none; }
+
+    .answers { display: grid; gap: 8px; margin-top: 12px; }
+
+    .answer {
+      text-align: left;
+      background: #edf1fa;
+      color: #203047;
+      border: 2px solid transparent;
+    }
+
+    .answer.correct { background: #e2f7ec; border-color: #17865c; }
+    .answer.wrong { background: #ffeaed; border-color: #c94354; }
+
+    #question { font-size: 1.2rem; line-height: 1.45; margin-top: 14px; }
+
+    #feedback, #translationResult {
+      min-height: 42px;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 12px;
+      background: #f2f5fb;
+      line-height: 1.45;
+    }
+
+    #feedback.pop { animation: pop .28s ease-out; }
+
+    .progress-track {
+      height: 12px;
+      margin: 10px 0 5px;
+      overflow: hidden;
+      background: #e6eaf2;
+      border-radius: 99px;
+    }
+
+    #progress {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #36bb85, #9be15d);
+      transition: width .3s;
+    }
+
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .row button { flex: 1; }
+    #reset { background: #64748b; }
+    footer { padding: 3px 8px 18px; text-align: center; }
+
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      header, .card { padding: 14px; }
+      .row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🌊 Learning with Wave</h1>
+    <div class="muted">Practice, earn XP, and level up!</div>
+
+    <div class="mascots">
+      <div class="mascot-card">
+        <div class="character">
+          <div class="hair"></div>
+          <div class="head"></div>
+          <div class="body-shape"></div>
+          <div class="badge">🌊</div>
+        </div>
+        Wave
+      </div>
+      <div class="mascot-card">
+        <div class="character nova">
+          <div class="hair"></div>
+          <div class="head"></div>
+          <div class="body-shape"></div>
+          <div class="badge">⭐</div>
+        </div>
+        Nova
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" id="level">Level 1</div>
+      <div class="stat" id="xp">⭐ 0 XP</div>
+      <div class="stat" id="streak">🔥 0 streak</div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>🌍 Translate a phrase</h2>
+    <div class="muted">Choose a language and translate a short phrase.</div>
+
+    <label for="sourceLang">From</label>
+    <select id="sourceLang"></select>
+
+    <label for="targetLang">To</label>
+    <select id="targetLang"></select>
+
+    <label for="phrase">Phrase</label>
+    <input id="phrase" placeholder="Type a short phrase">
+
+    <div class="row">
+      <button id="translateButton">Translate</button>
+    </div>
+    <div id="translationResult" aria-live="polite">
+      Your translation will appear here.
+    </div>
+  </section>
+
+  <section class="card">
+    <label for="course">Choose a lesson</label>
+    <select id="course"></select>
+
+    <div class="progress-track"><div id="progress"></div></div>
+    <div class="muted" id="progressText"></div>
+
+    <div id="question"></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" aria-live="polite">Choose an answer!</div>
+
+    <div class="row">
+      <button id="next">Next question →</button>
+      <button id="reset">Reset progress</button>
+    </div>
+  </section>
+
+  <footer class="muted">
+    Wave and Nova are original characters. This fan-made quiz is not affiliated
+    with Roblox or any Roblox creator. Lessons are examples, not an all-knowing AI.
+  </footer>
+</main>
+
+<script>
+  const languageLessons = [
+    {
+      id: "spanish", name: "🇪🇸 Spanish",
+      phrases: [
+        ["hello", "hola"], ["thank you", "gracias"],
+        ["please", "por favor"], ["good morning", "buenos días"],
+        ["see you later", "hasta luego"], ["I don't understand", "no entiendo"]
+      ]
+    },
+    {
+      id: "french", name: "🇫🇷 French",
+      phrases: [
+        ["hello", "bonjour"], ["thank you", "merci"],
+        ["please", "s'il vous plaît"], ["good night", "bonne nuit"],
+        ["see you soon", "à bientôt"], ["I don't know", "je ne sais pas"]
+      ]
+    },
+    {
+      id: "finnish", name: "🇫🇮 Finnish",
+      phrases: [
+        ["hello", "hei"], ["thank you", "kiitos"],
+        ["good morning", "hyvää huomenta"], ["goodbye", "näkemiin"],
+        ["I don't understand", "en ymmärrä"], ["see you later", "nähdään myöhemmin"]
+      ]
+    },
+    {
+      id: "german", name: "🇩🇪 German",
+      phrases: [
+        ["hello", "hallo"], ["thank you", "danke"],
+        ["please", "bitte"], ["good morning", "guten Morgen"],
+        ["goodbye", "auf Wiedersehen"], ["I don't understand", "Ich verstehe nicht"]
+      ]
+    },
+    {
+      id: "italian", name: "🇮🇹 Italian",
+      phrases: [
+        ["hello", "ciao"], ["thank you", "grazie"],
+        ["please", "per favore"], ["good morning", "buongiorno"],
+        ["goodbye", "arrivederci"], ["I don't understand", "non capisco"]
+      ]
+    },
+    {
+      id: "portuguese", name: "🇧🇷 Portuguese",
+      phrases: [
+        ["hello", "olá"], ["thank you", "obrigado / obrigada"],
+        ["please", "por favor"], ["good morning", "bom dia"],
+        ["goodbye", "tchau"], ["I don't understand", "não entendo"]
+      ]
+    },
+    {
+      id: "japanese", name: "🇯🇵 Japanese",
+      phrases: [
+        ["hello", "こんにちは (konnichiwa)"],
+        ["thank you", "ありがとう (arigatō)"],
+        ["excuse me", "すみません (sumimasen)"],
+        ["good morning", "おはようございます (ohayō gozaimasu)"],
+        ["goodbye", "さようなら (sayōnara)"],
+        ["I don't understand", "わかりません (wakarimasen)"]
+      ]
+    },
+    {
+      id: "korean", name: "🇰🇷 Korean",
+      phrases: [
+        ["hello", "안녕하세요 (annyeonghaseyo)"],
+        ["thank you", "감사합니다 (gamsahamnida)"],
+        ["please give me", "주세요 (juseyo)"],
+        ["good morning", "좋은 아침이에요 (joeun achimieyo)"],
+        ["goodbye", "안녕히 가세요 (annyeonghi gaseyo)"],
+        ["I don't understand", "이해하지 못해요 (ihaehaji mothaeyo)"]
+      ]
+    },
+    {
+      id: "arabic", name: "🇸🇦 Arabic",
+      phrases: [
+        ["hello", "مرحبا (marhaban)"],
+        ["thank you", "شكرا (shukran)"],
+        ["please", "من فضلك (min fadlik)"],
+        ["good morning", "صباح الخير (sabah al-khayr)"],
+        ["goodbye", "مع السلامة (ma'a as-salama)"],
+        ["I don't understand", "لا أفهم (la afham)"]
+      ]
+    },
+    {
+      id: "turkish", name: "🇹🇷 Turkish",
+      phrases: [
+        ["hello", "merhaba"], ["thank you", "teşekkürler"],
+        ["please", "lütfen"], ["good morning", "günaydın"],
+        ["goodbye", "hoşça kal"], ["I don't understand", "anlamıyorum"]
+      ]
+    },
+    {
+      id: "hindi", name: "🇮🇳 Hindi",
+      phrases: [
+        ["hello", "नमस्ते (namaste)"],
+        ["thank you", "धन्यवाद (dhanyavaad)"],
+        ["please", "कृपया (kripya)"],
+        ["good morning", "सुप्रभात (suprabhat)"],
+        ["goodbye", "अलविदा (alvida)"],
+        ["I don't understand", "मैं नहीं समझता/समझती"]
+      ]
+    },
+    {
+      id: "chinese", name: "🇨🇳 Chinese",
+      phrases: [
+        ["hello", "你好 (nǐ hǎo)"],
+        ["thank you", "谢谢 (xièxie)"],
+        ["please", "请 (qǐng)"],
+        ["good morning", "早上好 (zǎoshang hǎo)"],
+        ["goodbye", "再见 (zàijiàn)"],
+        ["I don't understand", "我不明白 (wǒ bù míngbai)"]
+      ]
+    }
+  ];
+
+  const extraCourses = [
+    {
+      id: "english",
+      name: "🇬🇧 English basics",
+      questions: [
+        { q: "Choose the correct sentence.", a: ["She walks to school.", "She walk to school.", "She walking to school.", "She are walk to school."], correct: 0, tip: "With she, he, or it in the present tense, a verb often ends in -s." },
+        { q: "Which word completes this sentence: “___ going to the park.”", a: ["They're", "There", "Their", "Them"], correct: 0, tip: "They're means “they are.”" },
+        { q: "What is the plural of “child”?", a: ["Children", "Childs", "Childes", "Childrens"], correct: 0, tip: "The plural of child is children." },
+        { q: "Choose the correctly punctuated question.", a: ["Where are you going?", "Where are you going.", "Where are you going!", "Where are you going,"], correct: 0, tip: "A direct question ends with a question mark." },
+        { q: "What does “enormous” mean?", a: ["Very large", "Very quiet", "Very late", "Very short"], correct: 0, tip: "Enormous means very large." },
+        { q: "Choose the past tense of “go.”", a: ["Went", "Goed", "Going", "Goes"], correct: 0, tip: "The past tense of go is went." },
+        { q: "Which word is an adjective in “The bright moon shone”?", a: ["Bright", "Moon", "Shone", "The"], correct: 0, tip: "Bright describes the moon, so it is an adjective." },
+        { q: "Choose the correct word: “The dog wagged ___ tail.”", a: ["its", "it's", "it", "its'"], correct: 0, tip: "Its shows ownership. It's means “it is.”" }
+      ]
+    },
+    {
+      id: "chess",
+      name: "♟ Chess skills",
+      questions: [
+        { q: "Which piece can jump over other pieces?", a: ["Knight", "Rook", "Queen", "Pawn"], correct: 0, tip: "The knight jumps in an L shape." },
+        { q: "How does a bishop move?", a: ["Diagonally", "Straight only", "In an L shape", "One square forward"], correct: 0, tip: "A bishop moves diagonally." },
+        { q: "What is checkmate?", a: ["The king is attacked and cannot escape", "A pawn reaches the end", "A draw offer", "A special rook move"], correct: 0, tip: "Checkmate ends the game." },
+        { q: "What can a pawn become at the far end?", a: ["A queen, rook, bishop, or knight", "A second king", "Only a rook", "Nothing"], correct: 0, tip: "A pawn promotes, often to a queen." },
+        { q: "Can a legal move leave your king in check?", a: ["No", "Yes, once", "Only with a pawn", "Only in a draw"], correct: 0, tip: "Your king must be safe after every move." }
+      ]
+    },
+    {
+      id: "roblox",
+      name: "🎮 Roblox player safety",
+      questions: [
+        { q: "A stranger sends a link promising free items. What is safest?", a: ["Avoid it and ask a trusted adult if unsure", "Enter your password", "Forward it to everyone", "Download it immediately"], correct: 0, tip: "Be careful with links promising free items." },
+        { q: "What should you do with your password?", a: ["Keep it private", "Share it in chat", "Use it as your display name", "Send it to strangers"], correct: 0, tip: "Never share your password with other players." },
+        { q: "Someone is bothering you in a game. What can help?", a: ["Block or report them", "Share private details", "Give them your password", "Click their links"], correct: 0, tip: "Use block/report tools and talk to a trusted adult." },
+        { q: "What is a checkpoint usually for?", a: ["A place to restart from", "Changing your password", "Deleting the game", "Turning off the screen"], correct: 0, tip: "A checkpoint gives you a place to continue from." }
+      ]
+    }
+  ];
+
+  const translatorLanguages = [
+    ["en", "English"], ["es", "Spanish"], ["fr", "French"],
+    ["fi", "Finnish"], ["de", "German"], ["it", "Italian"],
+    ["pt", "Portuguese"], ["nl", "Dutch"], ["pl", "Polish"],
+    ["ru", "Russian"], ["uk", "Ukrainian"], ["ar", "Arabic"],
+    ["he", "Hebrew"], ["hi", "Hindi"], ["bn", "Bengali"],
+    ["ur", "Urdu"], ["pa", "Punjabi"], ["ta", "Tamil"],
+    ["te", "Telugu"], ["zh-CN", "Chinese (Simplified)"],
+    ["ja", "Japanese"], ["ko", "Korean"], ["id", "Indonesian"],
+    ["ms", "Malay"], ["vi", "Vietnamese"], ["th", "Thai"],
+    ["tr", "Turkish"], ["el", "Greek"], ["sv", "Swedish"],
+    ["no", "Norwegian"], ["da", "Danish"], ["sw", "Swahili"],
+    ["so", "Somali"], ["am", "Amharic"], ["fa", "Persian"],
+    ["ha", "Hausa"], ["yo", "Yoruba"], ["zu", "Zulu"],
+    ["ro", "Romanian"], ["hu", "Hungarian"], ["cs", "Czech"],
+    ["sr", "Serbian"], ["hr", "Croatian"], ["bg", "Bulgarian"],
+    ["tl", "Tagalog"], ["ne", "Nepali"], ["si", "Sinhala"],
+    ["km", "Khmer"], ["lo", "Lao"], ["my", "Burmese"]
+  ];
+
+  const courses = [
+    ...languageLessons.map(language => ({
+      id: language.id,
+      name: language.name + " phrases",
+      language: language
+    })),
+    ...extraCourses
+  ];
+
+  const courseSelect = document.getElementById("course");
+  const sourceSelect = document.getElementById("sourceLang");
+  const targetSelect = document.getElementById("targetLang");
+  const answersBox = document.getElementById("answers");
+  const feedback = document.getElementById("feedback");
+
+  let courseIndex = 0;
+  let currentQuestion = null;
+  let answered = false;
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("learningWithWaveProgress"));
+      if (saved && typeof saved.xp === "number" &&
+          Array.isArray(saved.mastered)) {
+        return saved;
+      }
+    } catch (error) {
+      // Start with fresh progress if saved data is unavailable.
+    }
+    return { xp: 0, streak: 0, mastered: [] };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("learningWithWaveProgress", JSON.stringify(state));
+    } catch (error) {
+      // Lessons remain playable if browser storage is unavailable.
+    }
+  }
+
+  function shuffle(items) {
+    const result = items.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function updateStats() {
+    document.getElementById("xp").textContent = "⭐ " + state.xp + " XP";
+    document.getElementById("level").textContent =
+      "Level " + (Math.floor(state.xp / 50) + 1);
+    document.getElementById("streak").textContent =
+      "🔥 " + state.streak + " streak";
+  }
+
+  function makeLanguageQuestion(language) {
+    const selectedIndex = Math.floor(Math.random() * language.phrases.length);
+    const pair = language.phrases[selectedIndex];
+
+    const wrongAnswers = language.phrases
+      .filter((_, index) => index !== selectedIndex)
+      .map(item => item[1]);
+
+    const options = shuffle([pair[1], ...shuffle(wrongAnswers).slice(0, 3)]);
+
+    return {
+      key: language.id + ":" + selectedIndex,
+      question: "How do you say “" + pair[0] + "” in " + language.name + "?",
+      options: options,
+      correct: options.indexOf(pair[1]),
+      tip: "“" + pair[0] + "” is “" + pair[1] + "” in " + language.name + "."
+    };
+  }
+
+  function makeQuestion() {
+    const course = courses[courseIndex];
+
+    if (course.language) {
+      return makeLanguageQuestion(course.language);
+    }
+
+    const questionIndex = Math.floor(Math.random() * course.questions.length);
+    const item = course.questions[questionIndex];
+
+    return {
+      key: course.id + ":" + questionIndex,
+      question: item.q,
+      options: item.a,
+      correct: item.correct,
+      tip: item.tip
+    };
+  }
+
+  function updateProgress() {
+    const course = courses[courseIndex];
+    let total;
+    let done;
+
+    if (course.language) {
+      total = course.language.phrases.length;
+      done = course.language.phrases.filter((_, index) =>
+        state.mastered.includes(course.id + ":" + index)
+      ).length;
+    } else {
+      total = course.questions.length;
+      done = course.questions.filter((_, index) =>
+        state.mastered.includes(course.id + ":" + index)
+      ).length;
+    }
+
+    document.getElementById("progress").style.width =
+      Math.round(done / total * 100) + "%";
+    document.getElementById("progressText").textContent =
+      "Questions mastered: " + done + " / " + total;
+  }
+
+  function renderQuestion() {
+    currentQuestion = makeQuestion();
+    answered = false;
+
+    document.getElementById("question").textContent = currentQuestion.question;
+    answersBox.innerHTML = "";
+    feedback.textContent = "Choose an answer!";
+    feedback.className = "";
+
+    currentQuestion.options.forEach((text, index) => {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.textContent = text;
+      button.addEventListener("click", () => chooseAnswer(index));
+      answersBox.appendChild(button);
+    });
+
+    updateProgress();
+    updateStats();
+  }
+
+  function playSound(correct) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      const audio = new AudioContextClass();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = correct ? 660 : 190;
+      gain.gain.setValueAtTime(0.12, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.22);
+
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.22);
+      oscillator.onended = () => audio.close();
+    } catch (error) {
+      // Quiz still works if browser audio is unavailable.
+    }
+  }
+
+  function chooseAnswer(index) {
+    if (answered) return;
+    answered = true;
+
+    const buttons = answersBox.querySelectorAll("button");
+    buttons.forEach(button => { button.disabled = true; });
+    feedback.classList.add("pop");
+
+    if (index === currentQuestion.correct) {
+      buttons[index].classList.add("correct");
+      feedback.textContent = "✅ Correct! " + currentQuestion.tip;
+      playSound(true);
+      state.streak++;
+
+      if (!state.mastered.includes(currentQuestion.key)) {
+        state.mastered.push(currentQuestion.key);
+        state.xp += 10;
+      }
+    } else {
+      buttons[index].classList.add("wrong");
+      buttons[currentQuestion.correct].classList.add("correct");
+      feedback.textContent =
+        "❌ Not quite. The answer is “" +
+        currentQuestion.options[currentQuestion.correct] + "”.";
+      playSound(false);
+      state.streak = 0;
+    }
+
+    saveState();
+    updateProgress();
+    updateStats();
+  }
+
+  function translatePhrase() {
+    const phrase = document.getElementById("phrase").value.trim();
+    const result = document.getElementById("translationResult");
+    const button = document.getElementById("translateButton");
+
+    if (!phrase) {
+      result.textContent = "Type a phrase first.";
+      return;
+    }
+
+    if (sourceSelect.value === targetSelect.value) {
+      result.textContent = phrase;
+      return;
+    }
+
+    button.disabled = true;
+    result.textContent = "Translating…";
+
+    const url = new URL("https://api.mymemory.translated.net/get");
+    url.searchParams.set("q", phrase);
+    url.searchParams.set(
+      "langpair",
+      sourceSelect.value + "|" + targetSelect.value
+    );
+
+    fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error("Translation service unavailable.");
+        return response.json();
+      })
+      .then(data => {
+        if (Number(data.responseStatus) !== 200 ||
+            !data.responseData ||
+            !data.responseData.translatedText) {
+          throw new Error(
+            data.responseDetails || "That language pair isn't available right now."
+          );
+        }
+        result.textContent = data.responseData.translatedText;
+      })
+      .catch(error => {
+        result.textContent = "Translation didn't work: " + error.message;
+      })
+      .finally(() => {
+        button.disabled = false;
+      });
+  }
+
+  translatorLanguages.forEach(([code, name]) => {
+    const from = document.createElement("option");
+    from.value = code;
+    from.textContent = name;
+    sourceSelect.appendChild(from);
+
+    const to = document.createElement("option");
+    to.value = code;
+    to.textContent = name;
+    targetSelect.appendChild(to);
+  });
+
+  sourceSelect.value = "en";
+  targetSelect.value = "es";
+
+  courses.forEach((course, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = course.name;
+    courseSelect.appendChild(option);
+  });
+
+  courseSelect.addEventListener("change", () => {
+    courseIndex = Number(courseSelect.value);
+    renderQuestion();
+  });
+
+  document.getElementById("next").addEventListener("click", renderQuestion);
+  document.getElementById("translateButton")
+    .addEventListener("click", translatePhrase);
+
+  document.getElementById("phrase").addEventListener("keydown", event => {
+    if (event.key === "Enter") translatePhrase();
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Reset Learning with Wave progress in this browser?")) return;
+    state = { xp: 0, streak: 0, mastered: [] };
+    saveState();
+    renderQuestion();
+  });
+
+  renderQuestion();
+</script>
+</body>
+</html>
